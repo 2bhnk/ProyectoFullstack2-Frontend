@@ -189,13 +189,7 @@ src/
 
 ## 11. Documentación del proyecto
 
-En la carpeta `docs/` del proyecto fullstack:
-
-- `ERS.md` — Especificación de Requerimientos de Software.
-- `CHECKLIST-RETROALIMENTACION.md` — Correcciones de la EP3 y evidencia.
-- `PLAN-WILLIAM.md` — Plan de verificación y presentación.
-- `GUIA-PRESENTACION.md` — Guion de defensa, JWT, modelo de datos y demo.
-- `GUIA-COMMITS.md` — Publicación del historial en GitHub.
+La documentación interna del equipo (ERS, checklist, guías) se mantiene fuera del repositorio y no se versiona.
 
 ---
 
