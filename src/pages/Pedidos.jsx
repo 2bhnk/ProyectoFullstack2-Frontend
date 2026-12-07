@@ -69,10 +69,26 @@ export const Pedidos = () => {
         return <span className="badge bg-warning text-dark">Pendiente</span>;
       case 'PAGADA':
         return <span className="badge bg-success">Pagada</span>;
+      case 'RECHAZADA':
+        return <span className="badge bg-danger">Pago rechazado</span>;
+      case 'CANCELADA':
       case 'ANULADA':
-        return <span className="badge bg-danger">Anulada</span>;
+        return <span className="badge bg-secondary">Cancelada</span>;
       default:
         return <span className="badge bg-secondary">{estado || '—'}</span>;
+    }
+  };
+
+  const badgePago = (estadoPago) => {
+    switch ((estadoPago || '').toUpperCase()) {
+      case 'APROBADO':
+        return <span className="badge bg-success">Aprobado</span>;
+      case 'RECHAZADO':
+        return <span className="badge bg-danger">Rechazado</span>;
+      case 'PENDIENTE':
+        return <span className="badge bg-warning text-dark">Pendiente</span>;
+      default:
+        return <span className="badge bg-light text-dark">{estadoPago || '—'}</span>;
     }
   };
 
@@ -121,6 +137,7 @@ export const Pedidos = () => {
                 <th className="text-center">Ítems</th>
                 <th className="text-center">Total</th>
                 <th className="text-center">Estado</th>
+                <th className="text-center">Pago</th>
                 <th className="text-center">Detalle</th>
               </tr>
             </thead>
@@ -134,6 +151,7 @@ export const Pedidos = () => {
                     <td className="text-center">{o.detalles?.length || 0}</td>
                     <td className="text-center fw-bold">{formatearCLP(o.total)}</td>
                     <td className="text-center">{badgeEstado(o.estado)}</td>
+                    <td className="text-center">{badgePago(o.estadoPago)}</td>
                     <td className="text-center">
                       <button
                         type="button"
@@ -146,7 +164,7 @@ export const Pedidos = () => {
                   </tr>
                   {detalleAbierto === o.id && (
                     <tr>
-                      <td colSpan={esStaff ? 7 : 6} className="bg-light">
+                      <td colSpan={esStaff ? 8 : 7} className="bg-light">
                         {!detalle && <span className="text-muted small">Cargando detalle…</span>}
                         {detalle?.error && <span className="text-danger small">{detalle.error}</span>}
                         {detalle && !detalle.error && (
@@ -154,8 +172,23 @@ export const Pedidos = () => {
                             <div className="d-flex flex-wrap gap-3 small mb-2">
                               <span><strong>Subtotal:</strong> {formatearCLP(detalle.subtotal)}</span>
                               <span><strong>Descuento:</strong> -{formatearCLP(detalle.descuento)}</span>
+                              <span>
+                                <strong>Despacho:</strong>{' '}
+                                {detalle.costoDespacho === 0 ? 'Gratis' : formatearCLP(detalle.costoDespacho)}
+                              </span>
                               <span><strong>Cupón:</strong> {detalle.cupon || 'Sin cupón'}</span>
                               <span className="fw-bold text-success"><strong>Total:</strong> {formatearCLP(detalle.total)}</span>
+                            </div>
+                            <div className="d-flex flex-wrap gap-3 small mb-2">
+                              <span>
+                                <strong>Pago:</strong> {detalle.metodoPago || '—'}{' '}
+                                {detalle.tarjetaUltimos4 ? `(**** ${detalle.tarjetaUltimos4})` : ''}{' '}
+                                {badgePago(detalle.estadoPago)}
+                              </span>
+                              <span>
+                                <strong>Envío a:</strong> {detalle.direccionDespacho || 'Sin dirección'}
+                                {detalle.comunaDespacho ? `, ${detalle.comunaDespacho}` : ''}
+                              </span>
                             </div>
                             <ul className="mb-0 small">
                               {(detalle.detalles || []).map((d, i) => (
