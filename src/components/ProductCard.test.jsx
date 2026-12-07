@@ -1,16 +1,24 @@
-import { render, screen } from '@testing-library/react';
-import { describe, it, expect } from 'vitest';
+import { render, screen, fireEvent } from '@testing-library/react';
+import { describe, it, expect, vi } from 'vitest';
 import { BrowserRouter } from 'react-router-dom';
 import { ProductCard } from './ProductCard';
-import { CartProvider } from '../context/CartContext';
+import { CartContext, CartProvider } from '../context/CartContext';
 
 describe('Componente ProductCard', () => {
   const productoMock = {
-    id: "machan-test",
-    nombre: "Figura Aston Machan Prueba",
+    id: 'machan-test',
+    nombre: 'Figura Aston Machan Prueba',
     precio: 50000,
-    imagen: "/img.jpg"
+    imagen: '/img.jpg',
+    stock: 5
   };
+
+  const montarConContexto = (agregarAlCarrito, producto = productoMock) =>
+    render(
+      <CartContext.Provider value={{ agregarAlCarrito }}>
+        <BrowserRouter><ProductCard producto={producto} /></BrowserRouter>
+      </CartContext.Provider>
+    );
 
   it('debe renderizar el nombre del producto en pantalla', () => {
     render(
@@ -27,9 +35,7 @@ describe('Componente ProductCard', () => {
         <BrowserRouter><ProductCard producto={productoMock} /></BrowserRouter>
       </CartProvider>
     );
-    // Buscamos el enlace (<a>)
     const enlace = screen.getByRole('link');
-    expect(enlace).toBeDefined();
     expect(enlace.getAttribute('href')).toBe('/producto/machan-test');
   });
 
@@ -40,8 +46,24 @@ describe('Componente ProductCard', () => {
       </CartProvider>
     );
     const imagen = screen.getByRole('img');
-    expect(imagen).toBeDefined();
     expect(imagen.getAttribute('alt')).toBe('Figura Aston Machan Prueba');
   });
-  
+
+  it('agrega el producto al carrito y muestra confirmación', () => {
+    const agregar = vi.fn().mockReturnValue(true);
+    montarConContexto(agregar);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Añadir' }));
+
+    expect(agregar).toHaveBeenCalledWith(productoMock, 1);
+    expect(screen.getByRole('button', { name: /Añadido/i })).toBeDefined();
+  });
+
+  it('deshabilita el botón cuando el producto está agotado', () => {
+    const agregar = vi.fn();
+    montarConContexto(agregar, { ...productoMock, stock: 0 });
+
+    const boton = screen.getByRole('button', { name: 'Agotado' });
+    expect(boton.disabled).toBe(true);
+  });
 });
