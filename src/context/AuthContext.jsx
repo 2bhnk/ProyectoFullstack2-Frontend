@@ -15,6 +15,17 @@ export const AuthContext = createContext();
 /** Normaliza el rol del backend (ADMIN) a minúsculas ('admin') para el frontend. */
 const rolFrontend = (rol) => (rol || '').toLowerCase();
 
+/**
+ * Guarda en localStorage el par de tokens devuelto por el backend.
+ * La sesión persistida NUNCA guarda la contraseña, solo token + refreshToken.
+ */
+const persistirTokens = (respuesta) => {
+  guardarSesion({
+    token: respuesta.token,
+    refreshToken: respuesta.refreshToken
+  });
+};
+
 export const AuthProvider = ({ children }) => {
   const cart = useContext(CartContext);
   const mostrarNotificacion = cart?.mostrarNotificacion;
@@ -50,16 +61,19 @@ export const AuthProvider = ({ children }) => {
 
     (async () => {
       try {
-        // 1) Validar el token con el backend
+        // 1) Validar el access token con el backend
         const usuario = await apiGet('/api/v1/auth/me', guardada.token);
         const normalizado = { ...usuario, rol: rolFrontend(usuario.rol) };
         setSesion(normalizado);
         if (normalizado.rol === 'admin') await cargarUsuarios(guardada.token);
       } catch {
-        // 2) Token expirado: intentar renovación segura
+        // 2) Access token expirado: renovar con el refresh token (endpoint público)
         try {
-          const renovado = await apiPost('/api/v1/auth/refresh', null, guardada.token);
-          guardarSesion({ token: renovado.token });
+          if (!guardada.refreshToken) throw new Error('Sin refresh token');
+          const renovado = await apiPost('/api/v1/auth/refresh', {
+            refreshToken: guardada.refreshToken
+          });
+          persistirTokens(renovado);
           const normalizado = { ...renovado.usuario, rol: rolFrontend(renovado.usuario.rol) };
           setSesion(normalizado);
           if (normalizado.rol === 'admin') await cargarUsuarios(renovado.token);
@@ -79,7 +93,7 @@ export const AuthProvider = ({ children }) => {
   const login = async (email, password) => {
     try {
       const respuesta = await apiPost('/api/v1/auth/login', { email, password });
-      guardarSesion({ token: respuesta.token });
+      persistirTokens(respuesta);
       const usuario = { ...respuesta.usuario, rol: rolFrontend(respuesta.usuario.rol) };
       setSesion(usuario);
       if (usuario.rol === 'admin') await cargarUsuarios(respuesta.token);
@@ -94,9 +108,20 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  const registrar = async (nombre, email, password) => {
+  /**
+   * Registra un cliente con los datos personales exigidos:
+   * nombre, apellidos, RUN, correo, contraseña y dirección.
+   */
+  const registrar = async ({ nombre, apellidos, run, email, password, direccion }) => {
     try {
-      await apiPost('/api/v1/auth/registro', { nombre, email, password });
+      await apiPost('/api/v1/auth/registro', {
+        nombre,
+        apellidos,
+        run,
+        email,
+        password,
+        direccion
+      });
       notificar('¡Cuenta creada con éxito!', 'success');
       return { exito: true };
     } catch (error) {
@@ -115,11 +140,19 @@ export const AuthProvider = ({ children }) => {
 
   // ---------- Gestión de usuarios (panel Admin) ----------
 
-  const crearUsuarioAdmin = async ({ nombre, email, password, rol }) => {
+  const crearUsuarioAdmin = async ({ nombre, apellidos, run, email, password, direccion, rol }) => {
     try {
       await apiPost(
         '/api/v1/usuarios',
-        { nombre, email, password, rol: (rol || 'cliente').toUpperCase() },
+        {
+          nombre,
+          apellidos: apellidos || null,
+          run: run || null,
+          email,
+          password,
+          direccion: direccion || null,
+          rol: (rol || 'cliente').toUpperCase()
+        },
         token()
       );
       await cargarUsuarios(token());
@@ -129,20 +162,29 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  const editarUsuarioAdmin = async ({ id, nombre, email, password, rol }) => {
+  const editarUsuarioAdmin = async ({ id, nombre, apellidos, run, email, password, direccion, rol }) => {
     try {
-      const body = { nombre, email, rol: (rol || 'cliente').toUpperCase() };
+      const body = {
+        nombre,
+        apellidos: apellidos || null,
+        run: run || null,
+        email,
+        direccion: direccion || null,
+        rol: (rol || 'cliente').toUpperCase()
+      };
       if (password && password.trim() !== '') body.password = password;
       await apiPut(`/api/v1/usuarios/${id}`, body, token());
       await cargarUsuarios(token());
 
       // Si el usuario editado es la sesión activa, refrescar los datos locales
-      const guardada = leerSesion();
-      if (guardada && sesion && sesion.id === id) {
+      if (sesion && sesion.id === id) {
         setSesion((prev) => ({
           ...prev,
           nombre: nombre.trim(),
+          apellidos: apellidos || prev?.apellidos,
+          run: run || prev?.run,
           email: email.trim(),
+          direccion: direccion || prev?.direccion,
           rol: rolFrontend(rol)
         }));
       }

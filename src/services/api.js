@@ -40,6 +40,7 @@ async function pedir(ruta, { method = 'GET', body, token } = {}) {
 export const apiGet = (ruta, token) => pedir(ruta, { token });
 export const apiPost = (ruta, body, token) => pedir(ruta, { method: 'POST', body, token });
 export const apiPut = (ruta, body, token) => pedir(ruta, { method: 'PUT', body, token });
+export const apiPatch = (ruta, body, token) => pedir(ruta, { method: 'PATCH', body, token });
 export const apiDelete = (ruta, token) => pedir(ruta, { method: 'DELETE', token });
 
 // ---------- Persistencia de sesión (sobrevive a recargas de página) ----------
