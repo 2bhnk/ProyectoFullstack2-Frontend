@@ -1,6 +1,9 @@
 import { useContext, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { CartContext } from '../context/CartContext';
+
+const COSTO_DESPACHO = 4990;
+const MONTO_ENVIO_GRATIS = 50000;
 
 export const Carrito = () => {
   const {
@@ -11,20 +14,20 @@ export const Carrito = () => {
     borrarArticulo,
     vaciarCarrito,
     aplicarCupon,
-    quitarCupon,
-    procesarCompra
+    quitarCupon
   } = useContext(CartContext);
 
+  const navigate = useNavigate();
   const [inputCupon, setInputCupon] = useState('');
   const [feedbackCupon, setFeedbackCupon] = useState(null);
-  const [compraExitosa, setCompraExitosa] = useState(false);
 
   const formatearCLP = (valor) =>
     new Intl.NumberFormat('es-CL', { style: 'currency', currency: 'CLP', minimumFractionDigits: 0 }).format(valor);
 
   const subtotal = carrito.reduce((acc, item) => acc + item.precio * item.cantidad, 0);
   const montoDescuento = cupon ? Math.round(subtotal * cupon.porcentaje) : 0;
-  const totalFinal = Math.max(0, subtotal - montoDescuento);
+  const costoDespacho = subtotal >= MONTO_ENVIO_GRATIS ? 0 : COSTO_DESPACHO;
+  const totalFinal = Math.max(0, subtotal - montoDescuento + costoDespacho);
 
   const handleAplicarCupon = (e) => {
     e.preventDefault();
@@ -33,25 +36,15 @@ export const Carrito = () => {
     if (resultado.exito) setInputCupon('');
   };
 
-  const handleFinalizarCompra = async () => {
-    const ok = await procesarCompra();
-    if (ok) {
-      setCompraExitosa(true);
-      setFeedbackCupon(null);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
+  const handleFinalizarCompra = () => {
+    // El checkout recoge dirección y pago; la ruta está protegida por sesión.
+    navigate('/checkout');
   };
 
   return (
     <main className="container my-5 flex-grow-1">
-      <section id="seccion-carrito">
-        <h2 className="mb-4 fw-bold">🛒 Tu Carrito de Compras</h2>
-
-        {compraExitosa && (
-          <div className="alert alert-success mb-4 text-center fw-semibold" role="alert">
-            🎉 ¡Gracias por tu compra! Tu pedido fue procesado exitosamente y el stock ha sido descontado del inventario.
-          </div>
-        )}
+      <section id="seccion-carrito" aria-labelledby="titulo-carrito">
+        <h1 id="titulo-carrito" className="mb-4 fw-bold fs-2">🛒 Tu Carrito de Compras</h1>
 
         <div className="table-responsive shadow-sm rounded mb-4 bg-white border">
           <table className="table table-hover align-middle mb-0">
@@ -207,12 +200,20 @@ export const Carrito = () => {
                 </div>
               )}
 
+              <div className="d-flex justify-content-between mb-2">
+                <span className="text-muted">Despacho estimado:</span>
+                <span className="fw-semibold">{costoDespacho === 0 ? 'Gratis' : formatearCLP(costoDespacho)}</span>
+              </div>
+
               <hr className="my-2" />
 
-              <div className="d-flex justify-content-between align-items-center mb-3">
+              <div className="d-flex justify-content-between align-items-center mb-2">
                 <span className="fs-5 fw-bold">Total Final:</span>
                 <span className="fs-4 fw-bold text-success">{formatearCLP(totalFinal)}</span>
               </div>
+              <p className="small text-muted mb-3">
+                Envío gratis desde {formatearCLP(MONTO_ENVIO_GRATIS)}. El costo final se confirma en el checkout.
+              </p>
 
               <button
                 className="btn btn-primary w-100 py-2 fw-bold"
