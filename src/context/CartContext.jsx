@@ -1,6 +1,6 @@
 import { createContext, useState, useEffect } from 'react';
 import { CATALOGO_INICIAL, CLAVE_INVENTARIO, CLAVE_CARRITO, CLAVE_CUPON } from '../data/catalogo';
-import { apiGet, apiPost, apiPut, leerSesion } from '../services/api';
+import { apiGet, apiPost, apiPut, apiDelete, leerSesion } from '../services/api';
 
 export const CartContext = createContext();
 
@@ -207,7 +207,7 @@ export const CartProvider = ({ children }) => {
   const recargarInventario = async () => {
     try {
       const productos = await apiGet('/api/v2/productos');
-      if (Array.isArray(productos) && productos.length > 0) {
+      if (Array.isArray(productos)) {
         setInventario(productos);
       }
     } catch {
@@ -216,37 +216,97 @@ export const CartProvider = ({ children }) => {
   };
 
   /**
-   * Confirma la compra contra el backend: crea la boleta (POST /api/v1/boletas),
-   * descuenta stock en la base de datos y limpia el carrito.
+   * Confirma la compra contra el backend (checkout):
+   *  - Envía items, cupón, dirección/comuna de despacho y datos del pago simulado.
+   *  - Si el pago es aprobado, el backend descuenta stock; si es rechazado, no lo toca.
+   *  - Limpia el carrito y devuelve la boleta creada para mostrarla en pantalla.
    * Requiere sesión activa (JWT).
    */
-  const procesarCompra = async () => {
-    if (carrito.length === 0) return false;
+  const procesarCompra = async ({
+    direccionDespacho,
+    comunaDespacho,
+    metodoPago,
+    numeroTarjeta
+  } = {}) => {
+    if (carrito.length === 0) {
+      mostrarNotificacion('Tu carrito está vacío.', 'danger');
+      return { exito: false };
+    }
 
     const token = leerSesion()?.token;
     if (!token) {
       mostrarNotificacion('Debes iniciar sesión para finalizar tu compra.', 'danger');
-      return false;
+      return { exito: false };
     }
 
     try {
       const items = carrito.map(item => ({ productoId: item.id, cantidad: item.cantidad }));
       const boleta = await apiPost(
         '/api/v1/boletas',
-        { items, cupon: cupon ? (cupon.valorOriginal || cupon.codigo) : null },
+        {
+          items,
+          cupon: cupon ? (cupon.valorOriginal || cupon.codigo) : null,
+          direccionDespacho,
+          comunaDespacho,
+          metodoPago,
+          numeroTarjeta: metodoPago === 'TARJETA' ? numeroTarjeta : null
+        },
         token
       );
 
       setCarrito([]);
       setCupon(null);
       await recargarInventario();
-      mostrarNotificacion(`¡Compra realizada! Boleta N° ${boleta.id}.`, 'success');
-      return true;
+
+      if (boleta.estadoPago === 'RECHAZADO') {
+        mostrarNotificacion(
+          `Pago rechazado (boleta N° ${boleta.id}). No se descontó stock. Intenta con otra tarjeta.`,
+          'danger'
+        );
+      } else {
+        mostrarNotificacion(`¡Compra realizada! Boleta N° ${boleta.id}.`, 'success');
+      }
+      return { exito: true, boleta };
     } catch (error) {
       mostrarNotificacion(error.message || 'No se pudo procesar la compra.', 'danger');
       // Refrescar stock: puede haber cambiado en el servidor
       await recargarInventario();
-      return false;
+      return { exito: false, mensaje: error.message };
+    }
+  };
+
+  // ---------- CRUD de productos (panel Admin, requiere JWT de administrador) ----------
+
+  const crearProductoAdmin = async (producto) => {
+    const token = leerSesion()?.token;
+    try {
+      await apiPost('/api/v1/productos', producto, token);
+      await recargarInventario();
+      return { exito: true, mensaje: `Producto "${producto.nombre}" creado con éxito.` };
+    } catch (error) {
+      return { exito: false, mensaje: error.message };
+    }
+  };
+
+  const editarProductoAdmin = async (id, cambios) => {
+    const token = leerSesion()?.token;
+    try {
+      await apiPut(`/api/v1/productos/${id}`, cambios, token);
+      await recargarInventario();
+      return { exito: true, mensaje: 'Producto actualizado correctamente.' };
+    } catch (error) {
+      return { exito: false, mensaje: error.message };
+    }
+  };
+
+  const eliminarProductoAdmin = async (id) => {
+    const token = leerSesion()?.token;
+    try {
+      await apiDelete(`/api/v1/productos/${id}`, token);
+      await recargarInventario();
+      return { exito: true, mensaje: 'Producto eliminado correctamente.' };
+    } catch (error) {
+      return { exito: false, mensaje: error.message };
     }
   };
 
@@ -309,6 +369,9 @@ export const CartProvider = ({ children }) => {
         recargarInventario,
         actualizarStockAdmin,
         restablecerInventario,
+        crearProductoAdmin,
+        editarProductoAdmin,
+        eliminarProductoAdmin,
         mostrarNotificacion
       }}
     >
