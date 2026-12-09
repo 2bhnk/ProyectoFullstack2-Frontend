@@ -217,4 +217,72 @@ describe('Panel de Administración', () => {
     expect(cart.crearProductoAdmin).not.toHaveBeenCalled();
     expect(screen.getByText(/identificador debe usar minúsculas/i)).toBeDefined();
   });
+
+  it('guarda todos los campos del modal de edición de usuario', async () => {
+    const { auth } = renderAdmin();
+    fireEvent.click(screen.getByRole('button', { name: /Gestión de Usuarios/i }));
+    fireEvent.click(screen.getAllByRole('button', { name: 'Editar' })[0]);
+
+    fireEvent.change(screen.getByLabelText('Nombre'), { target: { value: 'Ana' } });
+    fireEvent.change(screen.getByLabelText('Apellidos'), { target: { value: 'Admin Editada' } });
+    fireEvent.change(screen.getByLabelText('RUN'), { target: { value: '12345678-5' } });
+    fireEvent.change(screen.getByLabelText('Correo Electrónico'), {
+      target: { value: 'ana@machanstore.cl' }
+    });
+    fireEvent.change(screen.getByLabelText('Nueva Contraseña (opcional)'), {
+      target: { value: 'nuevaclave1' }
+    });
+    fireEvent.change(screen.getByLabelText('Rol'), { target: { value: 'vendedor' } });
+    fireEvent.click(screen.getByRole('button', { name: /Guardar Cambios/i }));
+
+    await waitFor(() =>
+      expect(auth.editarUsuarioAdmin).toHaveBeenCalledWith(
+        expect.objectContaining({
+          id: 1,
+          nombre: 'Ana',
+          apellidos: 'Admin Editada',
+          run: '12345678-5',
+          email: 'ana@machanstore.cl',
+          password: 'nuevaclave1',
+          rol: 'vendedor'
+        })
+      )
+    );
+  });
+
+  it('permite asignar el rol al crear un usuario', async () => {
+    const { auth } = renderAdmin();
+    fireEvent.click(screen.getByRole('button', { name: /Gestión de Usuarios/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Nuevo Usuario/i }));
+
+    fireEvent.change(screen.getByLabelText('Nombre'), { target: { value: 'Vendedor' } });
+    fireEvent.change(screen.getByLabelText('Apellidos'), { target: { value: 'Nuevo Rol' } });
+    fireEvent.change(screen.getByLabelText('RUN'), { target: { value: '17000002-2' } });
+    fireEvent.change(screen.getByLabelText('Correo Electrónico'), {
+      target: { value: 'vendedor@machanstore.cl' }
+    });
+    fireEvent.change(screen.getByLabelText('Contraseña (mín. 6)'), { target: { value: 'clave123' } });
+    fireEvent.change(screen.getByLabelText('Rol'), { target: { value: 'vendedor' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Crear Usuario' }));
+
+    await waitFor(() =>
+      expect(auth.crearUsuarioAdmin).toHaveBeenCalledWith(
+        expect.objectContaining({ nombre: 'Vendedor', rol: 'vendedor' })
+      )    );
+  });
+
+  it('cierra los modales de usuario al cancelar', () => {
+    renderAdmin();
+    fireEvent.click(screen.getByRole('button', { name: /Gestión de Usuarios/i }));
+
+    fireEvent.click(screen.getByRole('button', { name: /Nuevo Usuario/i }));
+    expect(screen.getByRole('button', { name: 'Crear Usuario' })).toBeDefined();
+    fireEvent.click(screen.getByRole('button', { name: /Cancelar/i }));
+    expect(screen.queryByRole('button', { name: 'Crear Usuario' })).toBeNull();
+
+    fireEvent.click(screen.getAllByRole('button', { name: 'Editar' })[0]);
+    expect(screen.getByRole('button', { name: /Guardar Cambios/i })).toBeDefined();
+    fireEvent.click(screen.getByRole('button', { name: /Cancelar/i }));
+    expect(screen.queryByRole('button', { name: /Guardar Cambios/i })).toBeNull();
+  });
 });

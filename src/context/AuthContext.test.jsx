@@ -38,6 +38,7 @@ const Sonda = () => {
     eliminarUsuarioAdmin
   } = useContext(AuthContext);
   const [resultado, setResultado] = useState('');
+  const [operacion, setOperacion] = useState('');
 
   const registrarConResultado = async () => {
     const res = await registrar({
@@ -73,10 +74,39 @@ const Sonda = () => {
       >
         Crear usuario
       </button>
-      <button onClick={() => editarUsuarioAdmin({ id: 2, nombre: 'Editado', email: 'e@machanstore.cl', rol: 'cliente' })}>
+      <button
+        onClick={async () => {
+          const res = await editarUsuarioAdmin({
+            id: 1,
+            nombre: 'Ana Actualizada',
+            apellidos: 'Admin Modificada',
+            run: '12345678-5',
+            email: 'ana@machanstore.cl',
+            direccion: 'Nueva Dirección 1',
+            rol: 'admin'
+          });
+          setOperacion(res.exito ? 'editar-sesion-ok' : `editar-error:${res.mensaje}`);
+        }}
+      >
+        Editar sesión
+      </button>
+      <button
+        onClick={async () => {
+          const res = await editarUsuarioAdmin({ id: 2, nombre: 'Editado', email: 'e@machanstore.cl', rol: 'cliente' });
+          setOperacion(res.exito ? 'editar-ok' : `editar-error:${res.mensaje}`);
+        }}
+      >
         Editar usuario
       </button>
-      <button onClick={() => eliminarUsuarioAdmin(3)}>Eliminar usuario</button>
+      <button
+        onClick={async () => {
+          const res = await eliminarUsuarioAdmin(3);
+          setOperacion(res.exito ? 'eliminar-ok' : `eliminar-error:${res.mensaje}`);
+        }}
+      >
+        Eliminar usuario
+      </button>
+      <span data-testid="operacion">{operacion}</span>
     </div>
   );
 };
@@ -229,5 +259,55 @@ describe('AuthContext', () => {
 
     fireEvent.click(screen.getByText('Eliminar usuario'));
     await waitFor(() => expect(apiDelete).toHaveBeenCalledWith('/api/v1/usuarios/3', 'acc-1'));
+  });
+
+  it('refresca los datos locales al editar la sesión activa', async () => {
+    apiPost.mockResolvedValue({ token: 'acc-1', refreshToken: 'ref-1', usuario });
+    apiPut.mockResolvedValue({});
+    montar();
+
+    fireEvent.click(screen.getByText('Entrar'));
+    await waitFor(() => expect(screen.getByTestId('sesion').textContent).toBe('Ana'));
+
+    fireEvent.click(screen.getByText('Editar sesión'));
+
+    await waitFor(() => expect(screen.getByTestId('sesion').textContent).toBe('Ana Actualizada'));
+    expect(apiPut).toHaveBeenCalledWith(
+      '/api/v1/usuarios/1',
+      expect.objectContaining({ nombre: 'Ana Actualizada', apellidos: 'Admin Modificada', rol: 'ADMIN' }),
+      'acc-1'
+    );
+  });
+
+  it('informa el error cuando la edición de un usuario falla', async () => {
+    apiPost.mockResolvedValue({ token: 'acc-1', refreshToken: 'ref-1', usuario });
+    apiPut.mockRejectedValue(new Error('RUN duplicado'));
+    montar();
+
+    fireEvent.click(screen.getByText('Entrar'));
+    await waitFor(() => expect(screen.getByTestId('sesion').textContent).toBe('Ana'));
+
+    fireEvent.click(screen.getByText('Editar usuario'));
+
+    await waitFor(() =>
+      expect(screen.getByTestId('operacion').textContent).toBe('editar-error:RUN duplicado')
+    );
+  });
+
+  it('informa el error cuando la eliminación de un usuario falla', async () => {
+    apiPost.mockResolvedValue({ token: 'acc-1', refreshToken: 'ref-1', usuario });
+    apiDelete.mockRejectedValue(new Error('El usuario tiene boletas registradas'));
+    montar();
+
+    fireEvent.click(screen.getByText('Entrar'));
+    await waitFor(() => expect(screen.getByTestId('sesion').textContent).toBe('Ana'));
+
+    fireEvent.click(screen.getByText('Eliminar usuario'));
+
+    await waitFor(() =>
+      expect(screen.getByTestId('operacion').textContent).toBe(
+        'eliminar-error:El usuario tiene boletas registradas'
+      )
+    );
   });
 });

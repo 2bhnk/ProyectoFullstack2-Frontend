@@ -4,9 +4,9 @@ import { BrowserRouter } from 'react-router-dom';
 import { AuthContext } from '../context/AuthContext';
 import { Registro } from './Registro';
 
-const renderRegistro = (registrar) => {
+const renderRegistro = (registrar, usuarios = []) => {
   render(
-    <AuthContext.Provider value={{ usuarios: [], registrar }}>
+    <AuthContext.Provider value={{ usuarios, registrar }}>
       <BrowserRouter><Registro /></BrowserRouter>
     </AuthContext.Provider>
   );
@@ -85,5 +85,59 @@ describe('Página Registro', () => {
 
     expect(registrar).not.toHaveBeenCalled();
     expect(screen.getByText(/no coinciden/i)).toBeDefined();
+  });
+
+  it('rechaza un correo con formato inválido', () => {
+    const registrar = vi.fn();
+    renderRegistro(registrar);
+    completarFormulario();
+    fireEvent.change(screen.getByLabelText('Correo Electrónico:'), { target: { value: 'correo-sin-arroba' } });
+    fireEvent.click(screen.getByRole('button', { name: /Registrarme/i }));
+
+    expect(registrar).not.toHaveBeenCalled();
+    expect(screen.getByText(/correo electrónico válido/i)).toBeDefined();
+  });
+
+  it('detecta un correo que ya está registrado (sin importar mayúsculas)', () => {
+    const registrar = vi.fn();
+    renderRegistro(registrar, [{ email: 'BENJAMIN@CORREO.CL' }]);
+    completarFormulario();
+    fireEvent.click(screen.getByRole('button', { name: /Registrarme/i }));
+
+    expect(registrar).not.toHaveBeenCalled();
+    expect(screen.getByText(/ya se encuentra registrado/i)).toBeDefined();
+  });
+
+  it('exige una dirección de despacho completa', () => {
+    const registrar = vi.fn();
+    renderRegistro(registrar);
+    completarFormulario();
+    fireEvent.change(screen.getByLabelText('Dirección de despacho:'), { target: { value: 'Av.' } });
+    fireEvent.click(screen.getByRole('button', { name: /Registrarme/i }));
+
+    expect(registrar).not.toHaveBeenCalled();
+    expect(screen.getByText(/Ingresa tu dirección de despacho/i)).toBeDefined();
+  });
+
+  it('exige una contraseña de al menos 6 caracteres', () => {
+    const registrar = vi.fn();
+    renderRegistro(registrar);
+    completarFormulario();
+    fireEvent.change(screen.getByLabelText('Contraseña:'), { target: { value: 'abc' } });
+    fireEvent.change(screen.getByLabelText('Confirmar Contraseña:'), { target: { value: 'abc' } });
+    fireEvent.click(screen.getByRole('button', { name: /Registrarme/i }));
+
+    expect(registrar).not.toHaveBeenCalled();
+    expect(screen.getByText(/mínimo 6 caracteres/i)).toBeDefined();
+  });
+
+  it('muestra el mensaje del backend cuando el registro es rechazado', async () => {
+    const registrar = vi.fn().mockResolvedValue({ exito: false, mensaje: 'El RUN ya está registrado.' });
+    renderRegistro(registrar);
+    completarFormulario();
+    fireEvent.click(screen.getByRole('button', { name: /Registrarme/i }));
+
+    await waitFor(() => expect(registrar).toHaveBeenCalled());
+    expect(await screen.findByText('El RUN ya está registrado.')).toBeDefined();
   });
 });

@@ -1,8 +1,8 @@
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { useContext, useState } from 'react';
 import { CartContext, CartProvider } from './CartContext';
-import { apiGet, apiPost, apiPut, apiDelete } from '../services/api';
+import { apiGet, apiPost, apiPut, apiDelete, leerSesion } from '../services/api';
 
 vi.mock('../data/catalogo', () => ({
   CATALOGO_INICIAL: [{ id: 'mock-1', nombre: 'Test', precio: 1000, stock: 10 }],
@@ -36,9 +36,11 @@ const ComponentePrueba = () => {
     restablecerInventario,
     crearProductoAdmin,
     editarProductoAdmin,
-    eliminarProductoAdmin
+    eliminarProductoAdmin,
+    mostrarNotificacion
   } = useContext(CartContext);
   const [resultado, setResultado] = useState('');
+  const [ultimaOperacion, setUltimaOperacion] = useState('');
 
   const comprar = async () => {
     const res = await procesarCompra({
@@ -76,6 +78,24 @@ const ComponentePrueba = () => {
       </button>
       <button onClick={() => editarProductoAdmin('nuevo', { nombre: 'Editado' })}>Editar producto</button>
       <button onClick={() => eliminarProductoAdmin('nuevo')}>Eliminar producto</button>
+      <button
+        onClick={async () => {
+          const res = await actualizarStockAdmin('mock-1', 5);
+          setUltimaOperacion(res.exito ? 'stock-ok' : `stock-error:${res.mensaje}`);
+        }}
+      >
+        Guardar stock con resultado
+      </button>
+      <button
+        onClick={async () => {
+          const res = await restablecerInventario();
+          setUltimaOperacion(res.exito ? 'restablecer-ok' : `restablecer-error:${res.mensaje}`);
+        }}
+      >
+        Restablecer con resultado
+      </button>
+      <button onClick={() => mostrarNotificacion('Mensaje de prueba', 'success')}>Notificar</button>
+      <span data-testid="ultima-operacion">{ultimaOperacion}</span>
     </div>
   );
 };
@@ -246,5 +266,52 @@ describe('Lógica de CartContext', () => {
 
     fireEvent.click(screen.getByText('Recargar inventario'));
     await waitFor(() => expect(apiGet).toHaveBeenCalledWith('/api/v2/productos'));
+  });
+
+  it('devuelve un error cuando la API rechaza la actualización de stock', async () => {
+    apiPut.mockRejectedValue(new Error('403 sin permiso'));
+    montar();
+
+    fireEvent.click(screen.getByText('Guardar stock con resultado'));
+
+    await waitFor(() =>
+      expect(screen.getByTestId('ultima-operacion').textContent).toBe('stock-error:403 sin permiso')
+    );
+  });
+
+  it('devuelve un error cuando la API rechaza restablecer el inventario', async () => {
+    apiPut.mockRejectedValue(new Error('500 del servidor'));
+    montar();
+
+    fireEvent.click(screen.getByText('Restablecer con resultado'));
+
+    await waitFor(() =>
+      expect(screen.getByTestId('ultima-operacion').textContent).toBe('restablecer-error:500 del servidor')
+    );
+  });
+
+  it('restablece el inventario localmente cuando no hay sesión activa', async () => {
+    leerSesion.mockReturnValueOnce(null);
+    montar();
+
+    fireEvent.click(screen.getByText('Restablecer con resultado'));
+
+    await waitFor(() =>
+      expect(screen.getByTestId('ultima-operacion').textContent).toBe('restablecer-ok')
+    );
+    expect(apiPut).not.toHaveBeenCalled();
+    expect(screen.getByTestId('total-inventario').textContent).toBe('1');
+  });
+
+  it('muestra y cierra la notificación toast', async () => {
+    montar();
+
+    fireEvent.click(screen.getByText('Notificar'));
+
+    const alerta = await screen.findByRole('alert');
+    expect(within(alerta).getByText('Mensaje de prueba')).toBeDefined();
+
+    fireEvent.click(within(alerta).getByRole('button'));
+    await waitFor(() => expect(screen.queryByRole('alert')).toBeNull());
   });
 });
