@@ -122,13 +122,18 @@ VITE_API_URL=http://localhost:8080
 
 ---
 
-## 7. Cuentas demo
+## 7. Cuentas de prueba (correos)
+
+Estas cuentas las crea el `DataSeeder` del backend al arrancar con la base de datos vacía:
 
 | Rol | Correo | Contraseña |
 |---|---|---|
 | ADMIN | `admin@machanstore.cl` | `admin123` |
 | VENDEDOR | `vendedor@machanstore.cl` | `vendedor123` |
 | CLIENTE | `cliente@machanstore.cl` | `cliente123` |
+| CLIENTE | `daniela@correo.cl` | `cliente123` |
+
+> Correo extra para pruebas de cupón: cualquier cuenta con dominio `@duocuc.cl` aplica el cupón `DUOC20` (20% de descuento).
 
 ### Tarjetas de prueba del checkout
 | Número | Resultado |
@@ -147,8 +152,8 @@ npm run coverage
 ```
 
 Estado actual:
-- **54 pruebas**, 0 fallos.
-- **82,89% statements**, **84,11% lines**, **81,81% functions**, **70,36% branches**.
+- **81 pruebas**, 0 fallos.
+- **90,55% statements**, **91,62% lines**, **92,12% functions**, **76,33% branches**.
 
 Archivos cubiertos por la configuración de cobertura:
 - `Navbar.jsx`, `ProductCard.jsx`

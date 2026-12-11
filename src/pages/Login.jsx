@@ -90,14 +90,6 @@ export const Login = () => {
           )}
         </form>
 
-        <div className="alert alert-info mt-3 p-2 small mb-0">
-          <strong>Cuenta Admin de prueba:</strong>
-          <br />
-          Correo: <code>admin@machanstore.cl</code>
-          <br />
-          Clave: <code>admin123</code>
-        </div>
-
         <div className="text-center mt-3 small">
           ¿No tienes una cuenta?{' '}
           <Link to="/registro" className="fw-bold" style={{ color: '#5b4b7a' }}>
