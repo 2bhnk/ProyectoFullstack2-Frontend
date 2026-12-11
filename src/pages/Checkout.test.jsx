@@ -98,4 +98,14 @@ describe('Página Checkout', () => {
     renderCheckout({ carrito: [] });
     expect(screen.getByText(/carrito está vacío/i)).toBeDefined();
   });
+
+  it('permite cambiar el método de pago a transferencia', () => {
+    renderCheckout();
+    expect(screen.getByLabelText('Número de tarjeta')).toBeDefined();
+
+    fireEvent.click(screen.getByLabelText('Transferencia bancaria'));
+
+    expect(screen.queryByLabelText('Número de tarjeta')).toBeNull();
+    expect(screen.getByLabelText('Transferencia bancaria').checked).toBe(true);
+  });
 });

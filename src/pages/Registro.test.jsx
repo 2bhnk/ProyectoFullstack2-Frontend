@@ -131,6 +131,29 @@ describe('Página Registro', () => {
     expect(screen.getByText(/mínimo 6 caracteres/i)).toBeDefined();
   });
 
+  it('exige nombre y apellidos con al menos 3 caracteres', () => {
+    const registrar = vi.fn();
+    renderRegistro(registrar);
+    completarFormulario();
+    fireEvent.change(screen.getByLabelText('Nombre:'), { target: { value: 'An' } });
+    fireEvent.change(screen.getByLabelText('Apellidos:'), { target: { value: 'Ta' } });
+    fireEvent.click(screen.getByRole('button', { name: /Registrarme/i }));
+
+    expect(registrar).not.toHaveBeenCalled();
+    expect(screen.getByText(/El nombre debe tener al menos 3 caracteres/i)).toBeDefined();
+    expect(screen.getByText(/Los apellidos deben tener al menos 3 caracteres/i)).toBeDefined();
+  });
+
+  it('maneja un RUN demasiado corto sin romper la validación', () => {
+    const registrar = vi.fn();
+    renderRegistro(registrar);
+    completarFormulario({ run: '1' });
+    fireEvent.click(screen.getByRole('button', { name: /Registrarme/i }));
+
+    expect(registrar).not.toHaveBeenCalled();
+    expect(screen.getByText(/RUN válido/i)).toBeDefined();
+  });
+
   it('muestra el mensaje del backend cuando el registro es rechazado', async () => {
     const registrar = vi.fn().mockResolvedValue({ exito: false, mensaje: 'El RUN ya está registrado.' });
     renderRegistro(registrar);

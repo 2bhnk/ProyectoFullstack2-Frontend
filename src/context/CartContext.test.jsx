@@ -73,11 +73,30 @@ const ComponentePrueba = () => {
       <button onClick={() => actualizarStockAdmin('mock-1', 5)}>Guardar stock</button>
       <button onClick={restablecerInventario}>Restablecer inventario</button>
       <button onClick={recargarInventario}>Recargar inventario</button>
-      <button onClick={() => crearProductoAdmin({ id: 'nuevo', nombre: 'Nuevo', precio: 1000, stock: 2 })}>
+      <button
+        onClick={async () => {
+          const res = await crearProductoAdmin({ id: 'nuevo', nombre: 'Nuevo', precio: 1000, stock: 2 });
+          setUltimaOperacion(res.exito ? 'crear-ok' : `crear-error:${res.mensaje}`);
+        }}
+      >
         Crear producto
       </button>
-      <button onClick={() => editarProductoAdmin('nuevo', { nombre: 'Editado' })}>Editar producto</button>
-      <button onClick={() => eliminarProductoAdmin('nuevo')}>Eliminar producto</button>
+      <button
+        onClick={async () => {
+          const res = await editarProductoAdmin('nuevo', { nombre: 'Editado' });
+          setUltimaOperacion(res.exito ? 'editar-ok' : `editar-error:${res.mensaje}`);
+        }}
+      >
+        Editar producto
+      </button>
+      <button
+        onClick={async () => {
+          const res = await eliminarProductoAdmin('nuevo');
+          setUltimaOperacion(res.exito ? 'eliminar-ok' : `eliminar-error:${res.mensaje}`);
+        }}
+      >
+        Eliminar producto
+      </button>
       <button
         onClick={async () => {
           const res = await actualizarStockAdmin('mock-1', 5);
@@ -313,5 +332,66 @@ describe('Lógica de CartContext', () => {
 
     fireEvent.click(within(alerta).getByRole('button'));
     await waitFor(() => expect(screen.queryByRole('alert')).toBeNull());
+  });
+
+  it('bloquea la compra si no hay sesión activa', async () => {
+    montar();
+    fireEvent.click(screen.getByText('Normal'));
+    await waitFor(() => expect(screen.getByTestId('contador-carrito').textContent).toBe('1'));
+
+    leerSesion.mockReturnValueOnce(null);
+    fireEvent.click(screen.getByText('Comprar'));
+
+    expect(apiPost).not.toHaveBeenCalled();
+    expect(await screen.findByText(/Debes iniciar sesión para finalizar tu compra/i)).toBeDefined();
+    expect(screen.getByTestId('resultado-compra').textContent).toBe('sin-resultado');
+  });
+
+  it('devuelve un error cuando el backend rechaza la compra', async () => {
+    apiPost.mockRejectedValue(new Error('Stock insuficiente en el servidor'));
+    montar();
+    fireEvent.click(screen.getByText('Normal'));
+    await waitFor(() => expect(screen.getByTestId('contador-carrito').textContent).toBe('1'));
+
+    fireEvent.click(screen.getByText('Comprar'));
+
+    await waitFor(() =>
+      expect(screen.getByTestId('resultado-compra').textContent).toBe('Stock insuficiente en el servidor')
+    );
+    const alerta = await screen.findByRole('alert');
+    expect(within(alerta).getByText(/Stock insuficiente en el servidor/i)).toBeDefined();
+  });
+
+  it('informa el error cuando la API rechaza crear un producto', async () => {
+    apiPost.mockRejectedValue(new Error('Slug ya existe'));
+    montar();
+
+    fireEvent.click(screen.getByText('Crear producto'));
+
+    await waitFor(() =>
+      expect(screen.getByTestId('ultima-operacion').textContent).toBe('crear-error:Slug ya existe')
+    );
+  });
+
+  it('informa el error cuando la API rechaza editar un producto', async () => {
+    apiPut.mockRejectedValue(new Error('404 producto inexistente'));
+    montar();
+
+    fireEvent.click(screen.getByText('Editar producto'));
+
+    await waitFor(() =>
+      expect(screen.getByTestId('ultima-operacion').textContent).toBe('editar-error:404 producto inexistente')
+    );
+  });
+
+  it('informa el error cuando la API rechaza eliminar un producto', async () => {
+    apiDelete.mockRejectedValue(new Error('409 producto ya vendido'));
+    montar();
+
+    fireEvent.click(screen.getByText('Eliminar producto'));
+
+    await waitFor(() =>
+      expect(screen.getByTestId('ultima-operacion').textContent).toBe('eliminar-error:409 producto ya vendido')
+    );
   });
 });

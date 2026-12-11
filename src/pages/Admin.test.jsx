@@ -285,4 +285,34 @@ describe('Panel de Administración', () => {
     fireEvent.click(screen.getByRole('button', { name: /Cancelar/i }));
     expect(screen.queryByRole('button', { name: /Guardar Cambios/i })).toBeNull();
   });
+
+  it('permite escribir la descripción y cancelar el modal de producto', () => {
+    const { cart } = renderAdmin();
+    fireEvent.click(screen.getByRole('button', { name: /Productos \(CRUD\)/i }));
+    fireEvent.click(screen.getAllByRole('button', { name: 'Editar' })[0]);
+
+    fireEvent.change(screen.getByLabelText('Descripción'), {
+      target: { value: 'Descripción de prueba editada' }
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Cancelar/i }));
+
+    expect(cart.editarProductoAdmin).not.toHaveBeenCalled();
+    expect(screen.queryByLabelText('Descripción')).toBeNull();
+  });
+
+  it('cierra los modales de usuario con el botón de cerrar', () => {
+    renderAdmin();
+    fireEvent.click(screen.getByRole('button', { name: /Gestión de Usuarios/i }));
+
+    fireEvent.click(screen.getByRole('button', { name: /Nuevo Usuario/i }));
+    expect(screen.getByText('Crear Nuevo Usuario')).toBeDefined();
+    fireEvent.click(document.querySelector('.modal .btn-close'));
+    expect(screen.queryByRole('button', { name: 'Crear Usuario' })).toBeNull();
+
+    fireEvent.click(screen.getAllByRole('button', { name: 'Editar' })[0]);
+    expect(screen.getByText('Editar Usuario')).toBeDefined();
+    fireEvent.change(screen.getByLabelText('RUN'), { target: { value: '13456789-9' } });
+    fireEvent.click(document.querySelector('.modal .btn-close'));
+    expect(screen.queryByRole('button', { name: /Guardar Cambios/i })).toBeNull();
+  });
 });

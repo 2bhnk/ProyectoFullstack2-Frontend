@@ -56,12 +56,19 @@ const Sonda = () => {
     <div>
       <span data-testid="sesion">{sesion ? sesion.nombre : cargando ? 'cargando' : 'sin-sesion'}</span>
       <span data-testid="resultado">{resultado}</span>
-      <button onClick={() => login('ana@machanstore.cl', 'secreta1')}>Entrar</button>
+      <button
+        onClick={async () => {
+          const res = await login('ana@machanstore.cl', 'secreta1');
+          setOperacion(res.exito ? 'login-ok' : `login-error:${res.mensaje}`);
+        }}
+      >
+        Entrar
+      </button>
       <button onClick={registrarConResultado}>Registrar</button>
       <button onClick={logout}>Salir</button>
       <button
-        onClick={() =>
-          crearUsuarioAdmin({
+        onClick={async () => {
+          const res = await crearUsuarioAdmin({
             nombre: 'Nuevo',
             apellidos: 'User',
             run: '18000001-1',
@@ -69,8 +76,9 @@ const Sonda = () => {
             password: 'secreto1',
             direccion: 'Av. Test 1',
             rol: 'cliente'
-          })
-        }
+          });
+          setOperacion(res.exito ? 'crear-ok' : `crear-error:${res.mensaje}`);
+        }}
       >
         Crear usuario
       </button>
@@ -308,6 +316,34 @@ describe('AuthContext', () => {
       expect(screen.getByTestId('operacion').textContent).toBe(
         'eliminar-error:El usuario tiene boletas registradas'
       )
+    );
+  });
+
+  it('informa credenciales incorrectas cuando el login falla', async () => {
+    apiPost.mockRejectedValue(new Error('401 Credenciales inválidas'));
+    montar();
+
+    fireEvent.click(screen.getByText('Entrar'));
+
+    await waitFor(() =>
+      expect(screen.getByTestId('operacion').textContent).toBe('login-error:401 Credenciales inválidas')
+    );
+    expect(screen.getByTestId('sesion').textContent).toBe('sin-sesion');
+    expect(localStorage.getItem(CLAVE_SESION)).toBeNull();
+  });
+
+  it('informa el error cuando la creación de un usuario es rechazada', async () => {
+    apiPost.mockResolvedValue({ token: 'acc-1', refreshToken: 'ref-1', usuario });
+    montar();
+
+    fireEvent.click(screen.getByText('Entrar'));
+    await waitFor(() => expect(screen.getByTestId('sesion').textContent).toBe('Ana'));
+
+    apiPost.mockRejectedValue(new Error('Correo ya registrado'));
+    fireEvent.click(screen.getByText('Crear usuario'));
+
+    await waitFor(() =>
+      expect(screen.getByTestId('operacion').textContent).toBe('crear-error:Correo ya registrado')
     );
   });
 });
