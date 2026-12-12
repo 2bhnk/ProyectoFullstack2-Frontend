@@ -17,6 +17,7 @@ export default defineConfig({
         'src/pages/Admin.jsx',
         'src/pages/Carrito.jsx',
         'src/pages/Checkout.jsx',
+        'src/pages/Login.jsx',
         'src/pages/Registro.jsx'
       ],
       exclude: ['src/main.jsx', 'src/App.jsx', 'src/**/*.test.{js,jsx}'],

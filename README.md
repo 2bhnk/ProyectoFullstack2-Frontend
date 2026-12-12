@@ -152,13 +152,19 @@ npm run coverage
 ```
 
 Estado actual:
-- **81 pruebas**, 0 fallos.
-- **90,55% statements**, **91,62% lines**, **92,12% functions**, **76,33% branches**.
+- **92 pruebas**, 0 fallos.
+- **90,96% statements**, **91,98% lines**, **92,30% functions**, **77,30% branches**.
+
+Tipos de prueba cubiertos:
+- Renderizado y renderizado condicional.
+- Props y estado.
+- Eventos (clics, cambios de campo, envíos de formulario).
+- Manipulación del DOM (valores de inputs, clases, atributos y nodos que aparecen/desaparecen).
 
 Archivos cubiertos por la configuración de cobertura:
 - `Navbar.jsx`, `ProductCard.jsx`
 - `AuthContext.jsx`, `CartContext.jsx`
-- `Admin.jsx`, `Carrito.jsx`, `Checkout.jsx`, `Registro.jsx`
+- `Admin.jsx`, `Carrito.jsx`, `Checkout.jsx`, `Login.jsx`, `Registro.jsx`
 
 Umbrales configurados en `vite.config.js`:
 ```js
