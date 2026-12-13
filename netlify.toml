@@ -1,0 +1,16 @@
+# Configuración de despliegue en Netlify
+# https://docs.netlify.com/configure-builds/file-based-configuration/
+
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "20"
+
+# SPA: cualquier ruta (/productos, /blog, /checkout...) sirve index.html
+# para que React Router haga su trabajo.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
