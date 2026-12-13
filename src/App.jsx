@@ -63,7 +63,7 @@ function App() {
                 <Route
                   path="/checkout"
                   element={
-                    <RutaProtegida rolesPermitidos={['admin', 'vendedor', 'cliente']}>
+                    <RutaProtegida rolesPermitidos={['admin', 'cliente']}>
                       <Checkout />
                     </RutaProtegida>
                   }

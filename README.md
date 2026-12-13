@@ -116,7 +116,7 @@ VITE_API_URL=http://localhost:8080
 | `/carrito` | Público | Carrito |
 | `/login` | Público | Inicio de sesión |
 | `/registro` | Público | Registro |
-| `/checkout` | Autenticado | Checkout |
+| `/checkout` | CLIENTE / ADMIN | Checkout |
 | `/pedidos` | Autenticado | Historial de órdenes |
 | `/admin` | ADMIN | Panel de administración |
 
