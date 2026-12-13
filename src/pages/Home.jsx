@@ -23,7 +23,7 @@ export const Home = () => {
           <p className="fw-bold mt-3">
             ¿Quieres saber como funciona el flujo de cliente de MachanStore?
             <br />
-            Haz click aquí ! ˚₊ · »-♡→
+            Haz click en este video ! ˚₊ · »-♡→
           </p>
         </div>
         <div className="marco-imagen marco-imagen-presentacion">
