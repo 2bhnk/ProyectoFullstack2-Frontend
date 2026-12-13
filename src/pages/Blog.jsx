@@ -53,7 +53,7 @@ export const Blog = () => {
 
       <section className="bg-white p-4 rounded shadow-sm border text-start">
         <h3 className="mb-3">Aporta a la galería</h3>
-        <p className="text-muted small">Sube tus mejores capturas de Nakayama Festa. (Pendiente de conexión a AWS S3).</p>
+        <p className="text-muted small">Sube tus mejores capturas de Nakayama Festa.</p>
         
         <form className="mt-3">
           <div className="mb-3">
