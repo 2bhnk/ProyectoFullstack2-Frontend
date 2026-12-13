@@ -2,7 +2,7 @@
 
 SPA en React para **MachanStore**, tienda de figuras de colección del proyecto Fullstack 2 de Duoc UC.
 
-**Integrantes:** Benjamín Tapia · William Zamorano
+**Integrantes:** Kevin (CEO) · Benjamín Tapia · William Zamorano
 
 > Este repositorio contiene **solo el frontend**. El backend está en:
 > https://github.com/2bhnk/ProyectoFullstack2-Backend
