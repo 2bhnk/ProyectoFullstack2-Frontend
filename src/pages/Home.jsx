@@ -1,6 +1,18 @@
+import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 
 export const Home = () => {
+  const videoRef = useRef(null);
+  const [reproduciendo, setReproduciendo] = useState(false);
+
+  // La miniatura se ve primero; el video parte recién cuando lo clickean
+  const reproducirVideo = () => {
+    const video = videoRef.current;
+    if (video && video.paused) {
+      video.play().then(() => setReproduciendo(true)).catch(() => {});
+    }
+  };
+
   return (
     <main className="inicio-contenido">
       <section className="bloque-presentacion" aria-labelledby="titulo-presentacion">
@@ -9,24 +21,23 @@ export const Home = () => {
           <p>En <strong>MachanStore</strong> entendemos la emoción de conseguir lo que buscas.</p>
           <p>Somos un grupo de jóvenes entusiastas de la compra y venta de artículos, especialmente de productos de Umamusume.</p>
           <p className="fw-bold mt-3">
-            <Link to="/productos">
-              ¿Quieres saber como funciona el flujo de cliente de MachanStore?
-              <br />
-              Haz click aquí ! ˚₊ · »-♡→
-            </Link>
+            ¿Quieres saber como funciona el flujo de cliente de MachanStore?
+            <br />
+            Haz click aquí ! ˚₊ · »-♡→
           </p>
         </div>
         <div className="marco-imagen marco-imagen-presentacion">
           <video
+            ref={videoRef}
             src="/videos/machanstore-flow.mp4"
-            className="img-fluid mx-auto d-block"
-            style={{ maxWidth: '300px', height: 'auto' }}
-            controls
-            autoPlay
+            poster="/videos/machanstore-flow-poster.jpg"
+            controls={reproduciendo}
+            preload="metadata"
             muted
             loop
             playsInline
-            aria-label="Video de MachanStore"
+            onClick={reproducirVideo}
+            aria-label="Video de MachanStore (clic para reproducir)"
           />
         </div>
       </section>
