@@ -8,13 +8,25 @@ export const Home = () => {
           <h1 id="titulo-presentacion">🥕 Sobre nosotros</h1>
           <p>En <strong>MachanStore</strong> entendemos la emoción de conseguir lo que buscas.</p>
           <p>Somos un grupo de jóvenes entusiastas de la compra y venta de artículos, especialmente de productos de Umamusume.</p>
+          <p className="fw-bold mt-3">
+            <Link to="/productos">
+              ¿Quieres saber como funciona el flujo de cliente de MachanStore?
+              <br />
+              Haz click aquí ! ˚₊ · »-♡→
+            </Link>
+          </p>
         </div>
         <div className="marco-imagen marco-imagen-presentacion">
-          <img 
-            src="images/LogoMachan.png" 
-            alt="Logo de la tienda MachanStore" 
-            className="img-fluid mx-auto d-block" 
+          <video
+            src="/videos/machanstore-flow.mp4"
+            className="img-fluid mx-auto d-block"
             style={{ maxWidth: '300px', height: 'auto' }}
+            controls
+            autoPlay
+            muted
+            loop
+            playsInline
+            aria-label="Video de MachanStore"
           />
         </div>
       </section>
