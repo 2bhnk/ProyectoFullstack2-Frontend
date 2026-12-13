@@ -88,6 +88,21 @@ export const AuthProvider = ({ children }) => {
     })();
   }, []);
 
+  // ---------- Sesión expirada mientras se usaba la app ----------
+  // api.js limpia localStorage cuando el refresh también falla y dispara este
+  // evento; aquí se refleja en React: se borra la sesión y se avisa al usuario.
+
+  useEffect(() => {
+    const expirarSesion = () => {
+      setSesion(null);
+      setUsuarios([]);
+      notificar('Tu sesión expiró. Inicia sesión nuevamente.', 'danger');
+    };
+    window.addEventListener('machan:sesion-expirada', expirarSesion);
+    return () => window.removeEventListener('machan:sesion-expirada', expirarSesion);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   // ---------- Autenticación ----------
 
   const login = async (email, password) => {
