@@ -31,7 +31,7 @@ const inventarioMock = [
   }
 ];
 
-const renderAdmin = (cartOverrides = {}) => {
+const renderAdmin = (cartOverrides = {}, usuariosExtra = []) => {
   const cart = {
     inventario: inventarioMock,
     actualizarStockAdmin: vi.fn().mockResolvedValue({ exito: true }),
@@ -45,7 +45,8 @@ const renderAdmin = (cartOverrides = {}) => {
   const auth = {
     usuarios: [
       { id: 1, nombre: 'Admin', apellidos: 'Machan', run: '12345678-5', email: 'admin@machanstore.cl', rol: 'admin' },
-      { id: 2, nombre: 'Cliente', apellidos: 'Demo', run: '15678901-1', email: 'cliente@machanstore.cl', rol: 'cliente' }
+      { id: 2, nombre: 'Cliente', apellidos: 'Demo', run: '15678901-1', email: 'cliente@machanstore.cl', rol: 'cliente' },
+      ...usuariosExtra
     ],
     sesion: { id: 1, nombre: 'Admin', email: 'admin@machanstore.cl', rol: 'admin' },
     crearUsuarioAdmin: vi.fn().mockResolvedValue({ exito: true, mensaje: 'Usuario creado' }),
@@ -72,6 +73,24 @@ describe('Panel de Administración', () => {
     renderAdmin();
     expect(screen.getByRole('heading', { level: 1, name: /Panel de Administración/i })).toBeDefined();
     expect(screen.getByRole('navigation', { name: /Secciones del panel/i })).toBeDefined();
+  });
+
+  it('muestra el badge de rol correcto para admin, vendedor y cliente', () => {
+    renderAdmin({}, [
+      {
+        id: 3,
+        nombre: 'Valentina',
+        apellidos: 'Vendedora Pérez',
+        run: '13456789-9',
+        email: 'vendedor@machanstore.cl',
+        rol: 'vendedor'
+      }
+    ]);
+    fireEvent.click(screen.getByRole('button', { name: /Gestión de Usuarios/i }));
+
+    expect(screen.getByText('🛡️ Administrador')).toBeDefined();
+    expect(screen.getByText('🧑‍💼 Vendedor')).toBeDefined();
+    expect(screen.getByText('👤 Cliente')).toBeDefined();
   });
 
   it('permite crear un producto desde la pestaña CRUD', async () => {

@@ -512,6 +512,7 @@ export const Admin = () => {
                 ) : (
                   usuarios.map((user) => {
                     const esAdmin = user.rol === 'admin';
+                    const esVendedor = user.rol === 'vendedor';
                     const esSesionPropia =
                       sesion?.email && sesion.email.toLowerCase() === user.email.toLowerCase();
 
@@ -524,8 +525,10 @@ export const Admin = () => {
                         <td><code>{user.run || '—'}</code></td>
                         <td><code>{user.email}</code></td>
                         <td className="text-center">
-                          <span className={`badge ${esAdmin ? 'bg-primary' : 'bg-secondary'}`}>
-                            {esAdmin ? '🛡️ Administrador' : '👤 Cliente'}
+                          <span
+                            className={`badge ${esAdmin ? 'bg-primary' : esVendedor ? 'bg-success' : 'bg-secondary'}`}
+                          >
+                            {esAdmin ? '🛡️ Administrador' : esVendedor ? '🧑‍💼 Vendedor' : '👤 Cliente'}
                           </span>
                         </td>
                         <td className="text-center">
