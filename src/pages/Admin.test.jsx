@@ -95,7 +95,7 @@ describe('Panel de Administración', () => {
 
   it('permite crear un producto desde la pestaña CRUD', async () => {
     const { cart } = renderAdmin();
-    fireEvent.click(screen.getByRole('button', { name: /Productos \(CRUD\)/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Productos/i }));
 
     expect(screen.getByText('Nendoroid Test')).toBeDefined();
     fireEvent.click(screen.getByRole('button', { name: /Nuevo Producto/i }));
@@ -127,7 +127,7 @@ describe('Panel de Administración', () => {
 
   it('permite editar un producto existente', async () => {
     const { cart } = renderAdmin();
-    fireEvent.click(screen.getByRole('button', { name: /Productos \(CRUD\)/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Productos/i }));
     fireEvent.click(screen.getAllByRole('button', { name: 'Editar' })[0]);
 
     fireEvent.change(screen.getByLabelText('Nombre completo'), { target: { value: 'Nendoroid Editado' } });
@@ -144,7 +144,7 @@ describe('Panel de Administración', () => {
   it('permite eliminar un producto confirmando la acción', async () => {
     vi.spyOn(window, 'confirm').mockReturnValue(true);
     const { cart } = renderAdmin();
-    fireEvent.click(screen.getByRole('button', { name: /Productos \(CRUD\)/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Productos/i }));
     fireEvent.click(screen.getAllByRole('button', { name: 'Eliminar' })[0]);
 
     await waitFor(() => expect(cart.eliminarProductoAdmin).toHaveBeenCalledWith('nendoroid-test'));
@@ -224,7 +224,7 @@ describe('Panel de Administración', () => {
 
   it('rechaza un identificador de producto inválido', async () => {
     const { cart } = renderAdmin();
-    fireEvent.click(screen.getByRole('button', { name: /Productos \(CRUD\)/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Productos/i }));
     fireEvent.click(screen.getByRole('button', { name: /Nuevo Producto/i }));
 
     fireEvent.change(screen.getByLabelText('Identificador (slug)'), { target: { value: 'MAL ID' } });
@@ -307,7 +307,7 @@ describe('Panel de Administración', () => {
 
   it('permite escribir la descripción y cancelar el modal de producto', () => {
     const { cart } = renderAdmin();
-    fireEvent.click(screen.getByRole('button', { name: /Productos \(CRUD\)/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Productos/i }));
     fireEvent.click(screen.getAllByRole('button', { name: 'Editar' })[0]);
 
     fireEvent.change(screen.getByLabelText('Descripción'), {

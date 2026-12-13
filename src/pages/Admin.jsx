@@ -244,7 +244,7 @@ export const Admin = () => {
             aria-current={tabActiva === 'productos' ? 'page' : undefined}
             onClick={() => setTabActiva('productos')}
           >
-            🗂️ Productos (CRUD)
+            🗂️ Productos
           </button>
           <button
             type="button"
