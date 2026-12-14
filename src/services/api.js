@@ -7,7 +7,7 @@
  * petición con el token nuevo. Si la renovación falla, se limpia la sesión y
  * se avisa a la app con el evento EVENTO_SESION_EXPIRADA.
  */
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8080';
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8067';
 
 /** Clave de localStorage para la sesión (token + usuario). */
 export const CLAVE_SESION = 'machan_sesion_activa';

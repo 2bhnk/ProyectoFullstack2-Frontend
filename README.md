@@ -27,7 +27,7 @@ SPA en React para **MachanStore**, tienda de figuras de colección del proyecto 
 
 - **Node.js 18+** (probado con Node 26).
 - **npm 9+**.
-- Backend corriendo en `http://localhost:8080` (o la URL configurada).
+- Backend corriendo en `http://localhost:8067` (o la URL configurada).
 
 ---
 
@@ -42,10 +42,10 @@ npm run dev
 La aplicación queda en `http://localhost:5173`.
 
 ### URL del backend
-Por defecto se usa `http://localhost:8080`. Para cambiarla, crear un archivo `.env` en la raíz del frontend:
+Por defecto se usa `http://localhost:8067`. Para cambiarla, crear un archivo `.env` en la raíz del frontend:
 
 ```env
-VITE_API_URL=http://localhost:8080
+VITE_API_URL=http://localhost:8067
 ```
 
 > El backend debe arrancar con `JWT_SECRET` configurado. Ver el README del backend.
