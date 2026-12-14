@@ -306,6 +306,30 @@ footer {
     cursor: pointer;
 }
 
+/* Contenedor relativo para el ícono de play sobre la miniatura */
+.video-presentacion {
+    position: relative;
+}
+
+/* Ícono de play transparente: solo se muestra antes del primer clic */
+.video-play-icon {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+}
+
+.video-play-icon svg {
+    filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.35));
+    transition: transform 0.15s ease;
+}
+
+.video-presentacion:hover .video-play-icon svg {
+    transform: scale(1.08);
+}
+
 .noticias-inicio {
     margin-top: 42px;
 }

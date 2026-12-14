@@ -27,18 +27,28 @@ export const Home = () => {
           </p>
         </div>
         <div className="marco-imagen marco-imagen-presentacion">
-          <video
-            ref={videoRef}
-            src="/videos/machanstore-flow.mp4"
-            poster="/videos/machanstore-flow-poster.jpg"
-            controls={reproduciendo}
-            preload="metadata"
-            muted
-            loop
-            playsInline
-            onClick={reproducirVideo}
-            aria-label="Video de MachanStore (clic para reproducir)"
-          />
+          <div className="video-presentacion">
+            <video
+              ref={videoRef}
+              src="/videos/machanstore-flow.mp4"
+              poster="/videos/machanstore-flow-poster.jpg"
+              controls={reproduciendo}
+              preload="metadata"
+              muted
+              loop
+              playsInline
+              onClick={reproducirVideo}
+              aria-label="Video de MachanStore (clic para reproducir)"
+            />
+            {!reproduciendo && (
+              <span className="video-play-icon" aria-hidden="true">
+                <svg viewBox="0 0 64 64" width="64" height="64" focusable="false">
+                  <circle cx="32" cy="32" r="30" fill="rgba(0, 0, 0, 0.45)" />
+                  <path d="M26 21 L46 32 L26 43 Z" fill="#ffffff" />
+                </svg>
+              </span>
+            )}
+          </div>
         </div>
       </section>
 
